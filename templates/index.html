@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Insight &bull; AI-Powered Student Resume Optimizer</title>
+    <meta name="description" content="Optimize your resume. Upload your PDF resume to detect skills, score completeness, discover strengths/weaknesses, view suggested learning roadmaps, and practice targeted interview questions.">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-background"></div>
+    
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-file-invoice-dollar brand-icon"></i>
+                <div class="brand-text">
+                    <h2>Resume <span class="gradient-text">Insight</span></h2>
+                    <p>Student Resume Optimizer</p>
+                </div>
+            </div>
+            
+            <!-- Upload Area -->
+            <div class="upload-zone" id="uploadZone">
+                <input type="file" id="fileInput" accept=".pdf" style="display: none;">
+                <div class="upload-icon-container">
+                    <i class="fa-solid fa-cloud-arrow-up" id="uploadArrow"></i>
+                    <i class="fa-solid fa-spinner fa-spin" id="uploadSpinner" style="display: none;"></i>
+                </div>
+                <h3>Upload Resume</h3>
+                <p>Drag and drop PDF, or click to browse</p>
+                <span class="file-limits">PDF format only (Max 16MB)</span>
+            </div>
+            
+            <!-- Upload Progress Bar (hidden initially) -->
+            <div class="progress-container" id="progressContainer" style="display: none;">
+                <div class="progress-bar-info">
+                    <span id="progressStatus">Uploading file...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="progressBarFill"></div>
+                </div>
+            </div>
+            
+            <!-- History Section -->
+            <div class="history-section">
+                <div class="history-header">
+                    <h3>Recent Analyses</h3>
+                    <span class="history-count" id="historyCount">0</span>
+                </div>
+                <div class="history-list" id="historyList">
+                    <!-- History items injected here by JS -->
+                    <div class="history-empty">
+                        <i class="fa-regular fa-folder-open"></i>
+                        <p>No past analyses saved</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN DASHBOARD CONTENT -->
+        <main class="dashboard-viewport">
+            
+            <!-- Welcome View (Visible initially) -->
+            <section class="welcome-container" id="welcomeView">
+                <div class="welcome-hero">
+                    <div class="hero-icon">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <h1>Upgrade Your <span class="gradient-text">Resume Power</span></h1>
+                    <p>Designed for students transitioning from academics to tech. Scan your resume to identify missing critical skills, score quality, and practice interviews.</p>
+                </div>
+                
+                <div class="feature-overview-grid">
+                    <div class="feature-item-card">
+                        <div class="feat-icon feat-blue"><i class="fa-solid fa-chart-line"></i></div>
+                        <h4>Quality Scoring</h4>
+                        <p>Receive an instant completeness score checking contact detail checks, action verbs, and impact metrics.</p>
+                    </div>
+                    <div class="feature-item-card">
+                        <div class="feat-icon feat-green"><i class="fa-solid fa-compass-drafting"></i></div>
+                        <h4>Career Tracking</h4>
+                        <p>Automatically classify resume tracks into Web Dev, ML Engineering, Data Analysis, or Software Engineering.</p>
+                    </div>
+                    <div class="feature-item-card">
+                        <div class="feat-icon feat-orange"><i class="fa-solid fa-road"></i></div>
+                        <h4>Skill Roadmap</h4>
+                        <p>Identify missing core skills for your target track and view a structured, resource-filled roadmap to learn them.</p>
+                    </div>
+                    <div class="feature-item-card">
+                        <div class="feat-icon feat-purple"><i class="fa-solid fa-clipboard-question"></i></div>
+                        <h4>Interview Practice</h4>
+                        <p>Access custom interview questions constructed based on the tech skills found in your resume.</p>
+                    </div>
+                </div>
+                
+                <div class="demo-notice">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>All uploads are processed locally. Files are parsed immediately and deleted from server memory.</span>
+                </div>
+            </section>
+
+            <!-- Loading View (Visible during analysis) -->
+            <section class="loader-view" id="loaderView" style="display: none;">
+                <div class="circle-loader">
+                    <div class="loader-ring"></div>
+                    <div class="loader-ring"></div>
+                    <div class="loader-ring"></div>
+                    <i class="fa-solid fa-file-pdf loader-icon"></i>
+                </div>
+                <h2>Analyzing Document Architecture</h2>
+                <p id="analysisProgressText">Parsing blocks, checking dictionary terms, and synthesizing roadmap...</p>
+            </section>
+
+            <!-- Dashboard View (Visible when report loaded) -->
+            <section class="dashboard-container" id="dashboardView" style="display: none;">
+                
+                <!-- Dashboard Header -->
+                <header class="dashboard-header">
+                    <div class="candidate-meta">
+                        <div class="avatar-badge">
+                            <span id="nameInitials">JD</span>
+                        </div>
+                        <div class="profile-meta">
+                            <h1 id="resumeName">John Doe</h1>
+                            <p class="track-tag"><i class="fa-solid fa-crosshairs"></i> Target Track: <span id="resumeTrack" class="highlight-text">Software Engineer</span></p>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <span id="analyzedDateText" class="analyzed-date">Analyzed: 2 hours ago</span>
+                        <button class="btn btn-danger-icon" id="deleteReportBtn" title="Delete this analysis">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Navigation Tabs -->
+                <nav class="dashboard-tabs">
+                    <button class="tab-btn active" data-tab="overview"><i class="fa-solid fa-gauge-high"></i> Overview</button>
+                    <button class="tab-btn" data-tab="skills"><i class="fa-solid fa-cubes"></i> Skill Radar</button>
+                    <button class="tab-btn" data-tab="strengths"><i class="fa-solid fa-shield-heart"></i> Strengths & Weaknesses</button>
+                    <button class="tab-btn" data-tab="roadmap"><i class="fa-solid fa-map-signs"></i> Roadmap</button>
+                    <button class="tab-btn" data-tab="interview"><i class="fa-solid fa-comments-question"></i> Interview Prep</button>
+                </nav>
+
+                <!-- Tab Panels -->
+                <div class="tab-viewport">
+                    
+                    <!-- Panel 1: OVERVIEW -->
+                    <div class="tab-panel active" id="panel-overview">
+                        <div class="overview-grid">
+                            <!-- Score Gauge Card -->
+                            <div class="panel-card gauge-card">
+                                <h3>Resume Score</h3>
+                                <div class="gauge-container">
+                                    <svg class="score-ring" width="160" height="160">
+                                        <circle class="score-ring-bg" stroke="#1f2937" stroke-width="12" fill="transparent" r="68" cx="80" cy="80"/>
+                                        <circle class="score-ring-fill" id="scoreRingFill" stroke="#10b981" stroke-width="12" stroke-linecap="round" fill="transparent" r="68" cx="80" cy="80"/>
+                                    </svg>
+                                    <div class="score-text-overlay">
+                                        <span class="score-number" id="resumeScore">85</span>
+                                        <span class="score-total">/100</span>
+                                    </div>
+                                </div>
+                                <p class="score-verdict" id="scoreVerdict">Looking Strong</p>
+                            </div>
+                            
+                            <!-- Contact Details Card -->
+                            <div class="panel-card contact-card">
+                                <h3>Extracted Details</h3>
+                                <ul class="details-list">
+                                    <li>
+                                        <div class="det-label"><i class="fa-regular fa-envelope"></i> Email</div>
+                                        <div class="det-val" id="detEmail">john.doe@email.com</div>
+                                    </li>
+                                    <li>
+                                        <div class="det-label"><i class="fa-solid fa-phone"></i> Phone</div>
+                                        <div class="det-val" id="detPhone">+1 (123) 456-7890</div>
+                                    </li>
+                                    <li>
+                                        <div class="det-label"><i class="fa-brands fa-github"></i> GitHub</div>
+                                        <div class="det-val"><a href="#" id="detGithub" target="_blank" class="link-external">github.com/johndoe</a></div>
+                                    </li>
+                                    <li>
+                                        <div class="det-label"><i class="fa-brands fa-linkedin"></i> LinkedIn</div>
+                                        <div class="det-val"><a href="#" id="detLinkedin" target="_blank" class="link-external">linkedin.com/in/johndoe</a></div>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Summary Card -->
+                            <div class="panel-card summary-card col-span-2">
+                                <h3>Resume Summary</h3>
+                                <p class="summary-text" id="resumeSummary">Candidate is an aspiring Software Engineer with technical project highlights. They demonstrate a background in Python, Java and Git.</p>
+                                <div class="summary-meta-badges">
+                                    <span class="badge badge-outline"><i class="fa-regular fa-file-pdf"></i> <span id="detFilename">resume.pdf</span></span>
+                                    <span class="badge badge-outline"><i class="fa-solid fa-calendar"></i> <span id="detAnalyzedTime">Just now</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 2: SKILL RADAR -->
+                    <div class="tab-panel" id="panel-skills">
+                        <div class="skills-dashboard-layout">
+                            <div class="panel-card main-skills-card">
+                                <h3>Detected Technical Skills</h3>
+                                <p class="panel-card-subtitle">Grouped keywords identified in the resume content.</p>
+                                
+                                <div class="skills-grid" id="skillsGrid">
+                                    <!-- Dynamic skill sections inject by JS -->
+                                </div>
+                            </div>
+                            
+                            <div class="panel-card track-match-card">
+                                <h3>Core Track Check</h3>
+                                <p class="panel-card-subtitle">Required competencies for your target role: <strong id="trackTitleText" class="highlight-text">Software Engineer</strong></p>
+                                
+                                <div class="track-check-list" id="trackCheckList">
+                                    <!-- Injected by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 3: STRENGTHS & WEAKNESSES -->
+                    <div class="tab-panel" id="panel-strengths">
+                        <div class="strengths-weaknesses-split">
+                            <!-- Strengths Card -->
+                            <div class="panel-card strengths-panel">
+                                <h3 class="title-green"><i class="fa-solid fa-shield-check"></i> Detected Strengths</h3>
+                                <p class="panel-card-subtitle">Positive resume structural indicators and competencies.</p>
+                                <ul class="checklist-items" id="strengthsList">
+                                    <!-- Injected by JS -->
+                                </ul>
+                            </div>
+                            
+                            <!-- Weaknesses Card -->
+                            <div class="panel-card weaknesses-panel">
+                                <h3 class="title-orange"><i class="fa-solid fa-triangle-exclamation"></i> Areas for Improvement</h3>
+                                <p class="panel-card-subtitle">Potential missing sections, styling updates, or skill sets.</p>
+                                <ul class="checklist-items" id="weaknessesList">
+                                    <!-- Injected by JS -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 4: ROADMAP -->
+                    <div class="tab-panel" id="panel-roadmap">
+                        <div class="panel-card full-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Suggested Skill Roadmap</h3>
+                                    <p class="panel-card-subtitle">Actionable path to bridge detected gaps for your primary track.</p>
+                                </div>
+                                <span class="badge badge-glow" id="roadmapTrackBadge">Software Engineer</span>
+                            </div>
+                            
+                            <div class="roadmap-timeline" id="roadmapTimeline">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 5: INTERVIEW PREP -->
+                    <div class="tab-panel" id="panel-interview">
+                        <div class="panel-card full-card">
+                            <h3>Resume-Based Interview Prep</h3>
+                            <p class="panel-card-subtitle">Practice answering technical and behavioral questions generated directly from your skills.</p>
+                            
+                            <div class="interview-questions-grid" id="interviewQuestionsGrid">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Custom JS -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
